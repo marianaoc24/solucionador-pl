@@ -1,6 +1,6 @@
 # Solucionador de Programación Lineal
 
-Aplicación con interfaz gráfica que resuelve problemas de programación lineal por el **método de la Gran M**, mostrando el proceso completo paso a paso. Proyecto del curso **Optimización** — Universidad de Antioquia, 2026-2.
+Aplicación con interfaz gráfica que resuelve problemas de programación lineal por el **método de la Gran M** y por el **simplex revisado**, mostrando el proceso completo paso a paso y comparando las iteraciones de los dos métodos. Proyecto del curso **Optimización** — Universidad de Antioquia, 2026-2.
 
 **Integrantes:**
 - Mariana Ospina Cardona
@@ -14,6 +14,7 @@ Aplicación con interfaz gráfica que resuelve problemas de programación lineal
 |---|---|
 | Recibe Max/Min, n variables, m restricciones (≤, ≥, =) y lados derechos de cualquier signo; valida la entrada | Barra lateral y tablas de entrada (`app.py`) |
 | Método propio: Gran M | `simplex.py` |
+| **Bonificación:** simplex revisado (B, B⁻¹, x_B, costos reducidos) y comparación de iteraciones con la Gran M | `revisado.py`; pestaña *Simplex revisado* |
 | Modo **solución directa** o **paso a paso** (forma aumentada, entrante, razón mínima, saliente, pivote, tablero) | Barra lateral → *Modo de solución*; pestaña *Paso a paso* |
 | Solución óptima: variables, Z, holgura o exceso de cada restricción | Pestaña *Solución* |
 | Método gráfico (2 variables): región factible, vértices con su Z, recta de Z en el óptimo; aviso si n > 2 | `grafico.py`; pestaña *Método gráfico* |
@@ -42,6 +43,7 @@ La aplicación se abre en el navegador en `http://localhost:8501`.
 | Archivo | Contenido |
 |---|---|
 | `simplex.py` | Números con M (`MNum`), el modelo (`Problema`) y el método de la Gran M paso a paso (`resolver`) |
+| `revisado.py` | Simplex revisado: matriz base B, B⁻¹ por Gauss-Jordan, x_B = B⁻¹·b, precios simplex y costos reducidos; comparación con el tabular |
 | `sensibilidad.py` | Precios sombra, costos reducidos y rangos a partir del tablero final (B⁻¹) |
 | `grafico.py` | Vértices, región factible y dibujo del método gráfico |
 | `exportar.py` | PDF de la solución y lectura/escritura de problemas en JSON |
@@ -66,6 +68,7 @@ python pruebas/test_simplex.py     # ejemplos de clase
 python pruebas/verificar_scipy.py  # compara con scipy (solo verificación) en 300 problemas aleatorios
 python pruebas/test_app.py         # recorre la interfaz con todos los ejemplos
 python pruebas/test_extras.py      # validación, cambio de dimensiones, JSON y PDF
+python pruebas/test_revisado.py    # el simplex revisado sigue el mismo camino que la Gran M
 ```
 
 scipy se usa **solo para verificar** los resultados en las pruebas, nunca para resolver en la aplicación (`pip install scipy` para correr esa prueba).

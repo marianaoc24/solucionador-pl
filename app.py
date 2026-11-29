@@ -15,6 +15,7 @@ import streamlit as st
 import grafico
 import sensibilidad
 from exportar import generar_pdf, json_a_problema, problema_a_json
+from revisado import comparar, resolver_revisado
 from simplex import Problema, fmt, mostrando_decimales, resolver, usar_decimales
 
 st.set_page_config(page_title="Solucionador de Programación Lineal", page_icon="📐", layout="wide")
@@ -217,6 +218,7 @@ for a in avisos_entrada:
 r = resolver(problema)
 g = grafico.analizar(problema, r.estado)
 sens = sensibilidad.analizar(problema, r) if r.estado == "optimo" else None
+rr = resolver_revisado(problema)
 
 
 # --------------------------------------------------------------------------
@@ -348,7 +350,7 @@ st.divider()
 nombres_tabs = ["✅ Solución"]
 if modo == "Paso a paso":
     nombres_tabs.append("🧮 Paso a paso")
-nombres_tabs += ["📈 Método gráfico", "🔍 Análisis de sensibilidad", "📄 Exportar"]
+nombres_tabs += ["🔁 Simplex revisado", "📈 Método gráfico", "🔍 Análisis de sensibilidad", "📄 Exportar"]
 tabs = dict(zip(nombres_tabs, st.tabs(nombres_tabs)))
 
 # ---------------- Solución ----------------
@@ -468,6 +470,87 @@ if "🧮 Paso a paso" in tabs:
             st.error(r.mensaje)
         else:
             st.error(r.mensaje)
+
+# ---------------- Simplex revisado ----------------
+def matriz_df(M, filas, columnas):
+    return pd.DataFrame([[fmt(v) for v in fila] for fila in M], index=filas, columns=columnas)
+
+
+with tabs["🔁 Simplex revisado"]:
+    st.markdown("El **simplex revisado** resuelve el mismo problema sin cargar todo el tablero: en cada "
+                "iteración solo usa la matriz base **B** (columnas de las variables básicas) y su inversa "
+                "**B⁻¹**. Con ellas calcula x_B = B⁻¹·b, Z = c_B·x_B y los costos reducidos "
+                "d_j = c_B·B⁻¹·A_j − c_j. B⁻¹ se calcula con Gauss-Jordan y fracciones exactas.")
+    etq_z = "Z" if problema.sentido == "max" else "-Z"
+    if problema.sentido == "min":
+        st.caption("Como es minimización, se trabaja con max (−Z): los valores de Z de las iteraciones son de −Z.")
+
+    # Comparación con la Gran M tabular
+    st.markdown("##### Comparación con la Gran M (tabular)")
+    filas_cmp = comparar(r, rr)
+    st.dataframe(pd.DataFrame(
+        [[f["iteracion"], f["tab_basicas"], f["tab_entra"], f["tab_sale"], f["tab_z"],
+          f["rev_basicas"], f["rev_entra"], f["rev_sale"], f["rev_z"], "✅" if f["coinciden"] else "❌"]
+         for f in filas_cmp],
+        columns=["Iteración", "Gran M: básicas", "Gran M: entra", "Gran M: sale", f"Gran M: {etq_z}",
+                 "Revisado: básicas", "Revisado: entra", "Revisado: sale", f"Revisado: {etq_z}", "¿Iguales?"]),
+        hide_index=True, width="stretch")
+    m_ = len(problema.b)
+    n_tot = len(rr.columnas)
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Iteraciones (Gran M)", sum(1 for it in r.iteraciones if it.sale is not None))
+    c2.metric("Iteraciones (revisado)", rr.num_iteraciones)
+    c3.metric("Valores por iteración", f"{(m_ + 1) * (n_tot + 1)} vs {m_ * m_}",
+              help="Tabular: se actualiza todo el tablero, (m+1)·(n+1) valores. "
+                   "Revisado: solo B⁻¹, m·m valores (más los costos reducidos que se calculan).")
+    if all(f["coinciden"] for f in filas_cmp):
+        st.success("Los dos métodos siguen exactamente el mismo camino: en cada iteración tienen las mismas "
+                   "variables básicas, entra y sale la misma variable y Z es igual. Es lógico, porque usan "
+                   "las mismas reglas; la diferencia es cuánta información cargan. Con muchas variables, "
+                   "el revisado hace menos cálculos porque solo actualiza B⁻¹.")
+    else:
+        st.warning("Los métodos tomaron caminos distintos en alguna iteración (por ejemplo, por un empate).")
+
+    if rr.estado == "optimo":
+        st.info(rr.mensaje + " Resultado: " + ", ".join(
+            f"{k} = {fmt(v)}" for k, v in rr.valores.items() if rr.tipos[k] == "decision")
+            + f"; Z = {fmt(rr.z)}.")
+    else:
+        st.error(rr.mensaje)
+
+    # Iteraciones
+    st.markdown("##### Iteraciones del simplex revisado")
+    for it in rr.iteraciones:
+        ultimo = it is rr.iteraciones[-1]
+        titulo = f"Iteración {it.numero}" + (" — final" if ultimo else "")
+        with st.expander(titulo, expanded=(modo == "Paso a paso")):
+            filas_r = [f"R{i + 1}" for i in range(len(it.basicas))]
+            a, b_, c_ = st.columns([2, 2, 1])
+            with a:
+                st.markdown("**B** (columnas de las básicas)")
+                st.dataframe(matriz_df(it.B, filas_r, it.basicas), width="stretch")
+            with b_:
+                st.markdown("**B⁻¹**")
+                st.dataframe(matriz_df(it.B_inv, filas_r, [f"c{i + 1}" for i in range(len(it.basicas))]),
+                             width="stretch")
+            with c_:
+                st.markdown("**x_B = B⁻¹·b**")
+                st.dataframe(pd.DataFrame({"Valor": [fmt(v) for v in it.x_B]}, index=it.basicas),
+                             width="stretch")
+            st.markdown(f"**c_B** = ({', '.join(fmt(v) for v in it.c_B)}) · "
+                        f"**Precios simplex y = c_B·B⁻¹** = ({', '.join(fmt(v) for v in it.y)}) · "
+                        f"**{etq_z} = c_B·x_B** = {fmt(it.z)}")
+            st.markdown("**Costos reducidos de las no básicas** (d_j = y·A_j − c_j): "
+                        + " · ".join(f"{k}: {fmt(v)}" for k, v in it.costos_reducidos.items()))
+            if it.entra:
+                st.markdown(f"**Entra {it.entra}:** tiene el costo reducido más negativo. "
+                            f"**α = B⁻¹·A** de {it.entra} = ({', '.join(fmt(v) for v in it.alfa)}).")
+                st.markdown("**Razón mínima** (x_B ÷ α, solo con α > 0): "
+                            + " · ".join(f"R{f}: {t}" for f, t in it.cocientes))
+                if it.sale:
+                    st.markdown(f"**Sale {it.sale}.** La nueva base cambia {it.sale} por {it.entra}.")
+            elif rr.estado == "optimo" and ultimo:
+                st.markdown("**Prueba de optimalidad:** todos los costos reducidos son ≥ 0.")
 
 # ---------------- Método gráfico ----------------
 fig_png = None
