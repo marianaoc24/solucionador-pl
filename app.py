@@ -564,17 +564,18 @@ with tabs["📈 Método gráfico"]:
         fig_png = buf.getvalue()
         import matplotlib.pyplot as plt
         plt.close(fig)
+        # La gráfica ocupa todo el ancho; la información va debajo (sugerencia del profesor en el Sprint 2)
+        st.image(fig_png, width="stretch")
+        (st.success if g.estado == "optimo" else st.error)(g.mensaje)
         c1, c2 = st.columns([3, 2])
         with c1:
-            st.image(fig_png, width="stretch")
-        with c2:
-            (st.success if g.estado == "optimo" else st.error)(g.mensaje)
             if g.vertices:
                 st.markdown("**Vértices de la región factible y su Z**")
                 st.dataframe(pd.DataFrame(
                     [[f"({fmt(v.x1)}, {fmt(v.x2)})", fmt(v.z), ", ".join(v.rectas), "⭐" if v.optimo else ""]
                      for v in g.vertices], columns=["(x₁, x₂)", "Z", "Rectas que se cruzan", "Óptimo"]),
                     hide_index=True, width="stretch")
+        with c2:
             if g.redundantes:
                 st.info(f"Restricción(es) redundante(s): {', '.join(g.redundantes)}. No tocan la región factible; "
                         "si se eliminan, la solución no cambia (se dibujan punteadas).")

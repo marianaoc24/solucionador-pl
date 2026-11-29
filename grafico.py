@@ -211,7 +211,7 @@ COLORES = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c", "#0891b2", "#b
 
 def dibujar(p: Problema, g: AnalisisGrafico):
     X, Y = float(g.limites[0]), float(g.limites[1])
-    fig, ax = plt.subplots(figsize=(8, 6.5), dpi=110)
+    fig, ax = plt.subplots(figsize=(11, 6.5), dpi=110)
 
     # Región factible
     if g.poligono:
