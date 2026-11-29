@@ -1,4 +1,4 @@
-"""Pruebas del simplex revisado: debe dar lo mismo que el tabular, iteración por iteración."""
+Pruebas del simplex revisado: debe dar lo mismo que el tabular, iteración por iteración.
 import os
 import random
 import sys
