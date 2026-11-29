@@ -25,9 +25,7 @@ pdfmetrics.registerFont(TTFont("DejaVu-Bold", os.path.join(_FUENTES, "DejaVuSans
 SIGNO_TXT = {"<=": "≤", ">=": "≥", "=": "="}
 
 
-# --------------------------------------------------------------------------
 # JSON
-# --------------------------------------------------------------------------
 def problema_a_json(datos: dict) -> str:
     """datos: {'sentido', 'c', 'A', 'signos', 'b'} con números como texto."""
     salida = {
@@ -73,9 +71,7 @@ def json_a_problema(texto: str) -> dict:
             "signos": [mapa[s] for s in signos], "b": [str(v) for v in b]}
 
 
-# --------------------------------------------------------------------------
 # PDF
-# --------------------------------------------------------------------------
 def _estilos():
     base = getSampleStyleSheet()
     normal = ParagraphStyle("n", parent=base["Normal"], fontName="DejaVu", fontSize=9.5, leading=13)

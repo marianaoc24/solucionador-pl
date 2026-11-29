@@ -43,9 +43,7 @@ def mostrando_decimales() -> bool:
     return _CIFRAS.get() is not None
 
 
-# --------------------------------------------------------------------------
 # Números de la forma  a + b·M  (para la Gran M)
-# --------------------------------------------------------------------------
 class MNum:
     """Número simbólico a + b·M, donde M es 'muy grande'.
 
@@ -157,9 +155,7 @@ def fmt(x) -> str:
     return f"{mt} {sign} {fmt_frac(abs(x.a))}"
 
 
-# --------------------------------------------------------------------------
 # Modelo y resultados
-# --------------------------------------------------------------------------
 @dataclass
 class Problema:
     """Problema de programación lineal tal como se formula en clase.
@@ -253,9 +249,7 @@ class Resultado:
         return self.iteraciones[-1]
 
 
-# --------------------------------------------------------------------------
 # Método simplex
-# --------------------------------------------------------------------------
 def resolver(p: Problema, max_iter: int = 100) -> Resultado:
     preparacion: list[str] = []
     n = len(p.c)

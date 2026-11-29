@@ -67,9 +67,7 @@ class ResultadoRevisado:
         return sum(1 for it in self.iteraciones if it.sale is not None)
 
 
-# --------------------------------------------------------------------------
 # Álgebra con fracciones (sin librerías)
-# --------------------------------------------------------------------------
 def inversa(M: list) -> list:
     """Inversa de una matriz cuadrada por Gauss-Jordan: [M | I] -> [I | M⁻¹]."""
     n = len(M)
@@ -98,9 +96,7 @@ def fila_por_mat(v: list, M: list) -> list:
     return [sum((v[i] * M[i][j] for i in range(len(v))), MNum(0)) for j in range(n)]
 
 
-# --------------------------------------------------------------------------
 # Preparación: igual que en el tabular
-# --------------------------------------------------------------------------
 def preparar(p: Problema):
     """Devuelve columnas, tipos, A aumentada (por columnas), b, costos (MNum) y base inicial."""
     m = len(p.b)
@@ -145,9 +141,7 @@ def preparar(p: Problema):
     return columnas, tipos, col, b, costos, base
 
 
-# --------------------------------------------------------------------------
 # Método
-# --------------------------------------------------------------------------
 def resolver_revisado(p: Problema, max_iter: int = 100) -> ResultadoRevisado:
     columnas, tipos, col, b, costos, base = preparar(p)
     m = len(b)

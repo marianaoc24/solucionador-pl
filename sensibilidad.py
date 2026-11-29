@@ -73,7 +73,7 @@ def analizar(p: Problema, r: Resultado) -> Sensibilidad:
 
     s_obj = 1 if p.sentido == "max" else -1
 
-    # ---------------- Recursos (lados derechos) ----------------
+    # Recursos (lados derechos)
     x = [r.valores[p.nombres[j]] for j in range(n)]
     recursos = []
     for i in range(m):
@@ -105,7 +105,7 @@ def analizar(p: Problema, r: Resultado) -> Sensibilidad:
             maximo=None if hi is None else bi + hi,
             precio_sombra=sombra, holgura=holg, activa=(holg == 0)))
 
-    # ---------------- Coeficientes de costo ----------------
+    # Coeficientes de costo
     no_basicas = [nombre for nombre in fin.columnas
                   if nombre not in fin.basicas and r.tipos[nombre] != "artificial"]
     costos = []

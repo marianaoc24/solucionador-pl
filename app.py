@@ -23,9 +23,7 @@ st.set_page_config(page_title="Solucionador de Programación Lineal", page_icon=
 SIGNOS_UI = {"≤": "<=", "≥": ">=", "=": "="}
 SIGNO_TXT = {"<=": "≤", ">=": "≥", "=": "="}
 
-# --------------------------------------------------------------------------
 # Ejemplos (los 7 del enunciado y los de clase)
-# --------------------------------------------------------------------------
 def _ej(sentido, c, A, signos, b):
     return {"sentido": sentido, "c": [str(v) for v in c], "A": [[str(v) for v in f] for f in A],
             "signos": signos, "b": [str(v) for v in b]}
@@ -46,9 +44,7 @@ EJEMPLOS = {
                                     ["≤", "=", "≥"], ["2.7", 6, 6]),
 }
 
-# --------------------------------------------------------------------------
 # Estado: el problema se guarda como texto para no perder lo escrito
-# --------------------------------------------------------------------------
 ss = st.session_state
 if "datos" not in ss:
     ss.datos = dict(EJEMPLOS["Clase · Wyndor Glass"])
@@ -91,9 +87,7 @@ if "n" not in ss:
     ss.n, ss.m = len(ss.datos["c"]), len(ss.datos["b"])
     ss.sentido_ui = "Maximizar" if ss.datos["sentido"] == "max" else "Minimizar"
 
-# --------------------------------------------------------------------------
 # Barra lateral
-# --------------------------------------------------------------------------
 with st.sidebar:
     st.header("1. Problema")
     st.selectbox("Cargar un ejemplo", list(EJEMPLOS), key="ejemplo",
@@ -131,9 +125,7 @@ with st.sidebar:
                        file_name="problema_pl.json", mime="application/json", width="stretch")
     st.caption("Números: enteros, decimales (0.5) o fracciones (2/3). Todas las variables son ≥ 0.")
 
-# --------------------------------------------------------------------------
 # Entrada del problema
-# --------------------------------------------------------------------------
 st.title("📐 Solucionador de Programación Lineal")
 st.caption("Método de la Gran M paso a paso, método gráfico y análisis de sensibilidad · Optimización · UdeA")
 
@@ -160,9 +152,7 @@ if st.button("Resolver", type="primary", width="stretch"):
     ss.resolver = True
 
 
-# --------------------------------------------------------------------------
 # Validación
-# --------------------------------------------------------------------------
 def leer(texto):
     t = str(texto).strip().replace(" ", "")
     if t.count(",") == 1 and "." not in t:
@@ -221,9 +211,7 @@ sens = sensibilidad.analizar(problema, r) if r.estado == "optimo" else None
 rr = resolver_revisado(problema)
 
 
-# --------------------------------------------------------------------------
 # Utilidades de presentación
-# --------------------------------------------------------------------------
 def _var(nombre):
     if nombre[0] in "xSEA" and nombre[1:].isdigit():
         return f"{nombre[0]}_{{{nombre[1:]}}}"
@@ -343,9 +331,7 @@ def aprox(v):
     return "" if f == int(f) else f" ≈ {f:.4g}"
 
 
-# --------------------------------------------------------------------------
 # Resultados
-# --------------------------------------------------------------------------
 st.divider()
 nombres_tabs = ["✅ Solución"]
 if modo == "Paso a paso":
@@ -353,7 +339,7 @@ if modo == "Paso a paso":
 nombres_tabs += ["🔁 Simplex revisado", "📈 Método gráfico", "🔍 Análisis de sensibilidad", "📄 Exportar"]
 tabs = dict(zip(nombres_tabs, st.tabs(nombres_tabs)))
 
-# ---------------- Solución ----------------
+# Solución
 with tabs["✅ Solución"]:
     c1, c2 = st.columns([1, 1])
     with c1:
@@ -413,7 +399,7 @@ with tabs["✅ Solución"]:
     if modo == "Solución directa":
         st.caption("Para ver la forma aumentada y cada tablero, elija **Paso a paso** en la barra lateral.")
 
-# ---------------- Paso a paso ----------------
+# Paso a paso
 if "🧮 Paso a paso" in tabs:
     with tabs["🧮 Paso a paso"]:
         st.markdown("##### 1. Preparación")
@@ -471,7 +457,7 @@ if "🧮 Paso a paso" in tabs:
         else:
             st.error(r.mensaje)
 
-# ---------------- Simplex revisado ----------------
+# Simplex revisado
 def matriz_df(M, filas, columnas):
     return pd.DataFrame([[fmt(v) for v in fila] for fila in M], index=filas, columns=columnas)
 
@@ -552,7 +538,7 @@ with tabs["🔁 Simplex revisado"]:
             elif rr.estado == "optimo" and ultimo:
                 st.markdown("**Prueba de optimalidad:** todos los costos reducidos son ≥ 0.")
 
-# ---------------- Método gráfico ----------------
+# Método gráfico
 fig_png = None
 with tabs["📈 Método gráfico"]:
     if not g.aplica:
@@ -583,7 +569,7 @@ with tabs["📈 Método gráfico"]:
                 st.caption("La región factible no está acotada: se dibuja recortada a la ventana.")
             st.caption("Los puntos grises (×) son cruces de rectas que no son factibles.")
 
-# ---------------- Sensibilidad ----------------
+# Sensibilidad
 with tabs["🔍 Análisis de sensibilidad"]:
     if sens is None:
         st.info("El análisis de sensibilidad se hace sobre el tablero final de una solución óptima; "
@@ -640,7 +626,7 @@ with tabs["🔍 Análisis de sensibilidad"]:
                                       columns=[f"col {i + 1}" for i in range(m)],
                                       index=[f"R{i + 1}" for i in range(m)]), width="stretch")
 
-# ---------------- Exportar ----------------
+# Exportar
 with tabs["📄 Exportar"]:
     st.markdown("Descargue la solución completa (paso a paso, gráfico y sensibilidad) o el problema "
                 "para abrirlo después.")
